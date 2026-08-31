@@ -1,0 +1,3 @@
+interface:
+  display_name: "Orchestration"
+  short_description: "Parallel worktrees with isolated envs"

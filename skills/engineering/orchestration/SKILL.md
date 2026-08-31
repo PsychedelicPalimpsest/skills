@@ -1,3 +1,8 @@
+---
+name: orchestration
+description: Worktree orchestration for parallel implementors with isolated ports and DBs. Use when running multiple agents on separate flows that merge back together.
+---
+
 # orchestration worktree strategy for agents
 
 Companion to ai-human.md and grilling.md. Read ai-human.md for Layer 1 and 2 gates and grilling.md for planning before using this skill.

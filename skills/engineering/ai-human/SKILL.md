@@ -1,3 +1,8 @@
+---
+name: ai-human
+description: Three-layer gated testing strategy that separates logic, browser automation, and human feel. Use when agents return broken code, tests detached from use cases, or UI far from spec.
+---
+
 # ai-human testing strategy for agents
 
 ## Prime directive
