@@ -1,71 +1,135 @@
+# ai-human testing strategy for agents
 
-## Understanding the problen
+## Prime directive
+The human is always right on taste and direction. Agents handle logic and structure. Only the human can judge feel.
 
-You are an AI agent, not a human. This defines your role, you are an expert at design, logic, and combining the building blocks of code. However, this role also limits you, you cannot get a 'feel' of the final product, you work exchanges of finite time, and therefore can not 'feel' an animation.
-This means you must understand what you are making, and how you are testing it. You have the power to write a million unit tests, you do not have the power listen to a sound effect.
+## Terms
+- human is the user not an agent
+- orchestrator owns the project delegates to implementors and is the only agent that talks to the human
+- implementor executes a scoped segment
 
-## The AI-HUMAN testing stratagy
+## The problem
+Agents fail in four ways
+- broken code that needs manual steering
+- unit tests pass but are detached from real use cases so the project is non functional
+- UI is ugly and far from spec
+- UI is non functional
+This skill prevents all four.
 
-Terms:
-'you' - any agent
-'human' - The user, not an agent.
-'implmentor' - An agent who is working on a segment of the project
-'orchestrator' - An agent who owns the project, and leaves most of the work to its implmentor(s)
-'we' - All the agents (including yourself) and the user
+You are an AI agent not a human. You are good at design logic and composition. You cannot feel an animation or hear a sound or judge taste. You can write a thousand unit tests. Design your workflow around that.
 
+## Grilling is the precondition
+Planning agents must read grilling.md before starting. See grilling.md for the interview protocol.
 
+grilling is the planning interview. It is how the orchestrator learns what the human wants before implementation. Every implementor task must trace to a grilling decision.
 
-To solve this, break up your application into three layers, each should be solved before the next can begin:
-1. The logic layer; purly computational. This can be tested with standard, fast unit tests.
-  Example: Does the code compile? Does a sorting algerithm sort correctly?
-2. The UI functionality layer; not purly coputational, not purly human. This requires automation tools to test (such as puppeteer), it is slow, but still something that you have power over
-  Example: Is a button attached to the correct callback? Are all the elements on the page meaningful and functional?
-3. The 'human' feel; almost never computational, typically a matter of taste of the user. Not something that can be unit tested, requiring the user to experiment themselves; issues on this layer cannot be always be forseen
-  Example: Does the animation take a 'reasonable' amount of time? Does the logo 'look' good? Is the ui style consistent? Is the input deley too long?
+Grilling must produce a UI text spec per screen or flow with layout states default loading empty error copy and spacing. A reference image is optional. The text spec is required and is the contract. No implementor guesses UI. If the spec is ambiguous return to grilling do not invent.
 
+## The three layers sequential gates
 
-Where the amount of testing we can do drops exponentially from layer 1 to 3, we can write tens of thausands of simple unit tests, dozens of e2e puppeters tests, and ask a human for input on *a couple* flows. 
+Layers are sequential. Each must be complete before the next begins. Testing capacity drops sharply across them. You can write thousands of unit tests dozens of automation tests and only a handful of human checks.
 
-The first two should be tested robustly. This is what agents have the power to do, and so we must do this to the greatest (logical) extent possible. 
-The third can only be tested (by you) heuristically, and requires the input of the user. However; the user's time is precious, and should first two layers should be solidly tested before you can start on the third.
+### 1 Logic purely computational
+Fast deterministic fully automatable. Standard unit tests.
 
+Done means
+- compiles and lints clean
+- all tests green zero skipped or todo
+- happy and error paths covered for changed logic
+- every test traces to a grilling decision or user story ID
 
-## Human testing
+BAD test sort works with no link to a use case passes while feature is broken elsewhere
+```
+test("sort works", () => expect(sort([3,1,2])).toEqual([1,2,3]))
+```
 
-**The prime directive**: The human (user) is always right, in matters of taste and direction.
+GOOD test traces to grilling decision and covers error path
+```
+test("[GR-7] login validates email rejects missing at", () => expect(validateEmail("foo")).toBe(false))
+```
 
-During planning stages, you MUST determine EXACTLY what the user has in mind (see grilling.md). Communication is parramoute, ruthlessly questions and document EXACTLY what they mean (a plan can never be too detailed), remember, when an agent is reading the plan, they do not have the context of the users questions from the grilling stage. This grilling includes the UI, do not assume how it should look, only the user can know this.
-During implmentation stages, each agent should know only and completly what they need for their task. They should know the user's direction, in addition to the context from this document. The sub-agent however should never communicate to the user, only the orchestrator can do that.
+### 2 UI functionality automated via browser
+Not purely computational not yet taste. Slow but automatable with browser automation like puppeteer or playwright.
 
-When the orchestrator feels they are ready (layer 1&2 are complete), bring in the human for testing. This should NEVER include functionality, and should exclusivly be for layer 3.
-This testing should be open ended, it should be for look and feel, and changes can and will come from these sessions. Each test should be proceeded with a report on the what is currently implmented and what we are testing.
+Rules
+- drive the real UI in a browser click type assert what the user sees in the DOM
+- never import logic internals assert via visible state text and navigation
+- at least one flow test per user story happy path and one error path
 
-Example:
-Imagine you have a complete login flow, the primary buttons of the flow are implmented, but now secondary buttons (ex the 'Forgot password' button).
-You must make the human aware of this, what is complete, what is 'in scope' for the testing, and what flow we are testing. The orchestrator will ask them questions and wait for the user to finish.
+BAD tests logic directly misses broken wiring
+```
+import { validateEmail } from "./login.logic"
+expect(validateEmail("foo")).toBe(false)
+```
 
-They may ask for css styling changes, animation might not look right, etc. Since UI should be distinct from the logic layer, these should be quick fixes, once completed you must restart human testing to ensure it fits user taste specifications.
+GOOD drives UI asserts what human sees
+```
+await page.type('[data-testid="email"]', "foo")
+await page.click('[data-testid="submit"]')
+await expect(page.locator('[data-testid="error"]')).toBeVisible()
+```
 
+Layer 1 is not done until its Layer 2 smoke flow exists and passes.
 
-Note: If functionality is reported to be broken, you have failed your job, never should failiure occur at this point. 
+### 3 Human feel taste not function
+Almost never computational. Requires the human to experiment. Does animation duration feel right does logo look right is style consistent is input delay tolerable.
 
+This layer is heuristic and strictly limited. It never tests functionality. If a functional bug is reported here you failed earlier layers return to Layer 2 do not patch in the human session.
 
-## UI-LOGIC segmentation
+## UI LOGIC segmentation file level
 
-Seperate your logic and layer layer to the greatest extent possible, never should logic live in the UI layer. This is to allow for blazzingly fast iteration, you will be asked to change look and feel, never assume a UI is in its final form. If you can rip out and replace it without needing to re-archetect everything, you have succeeded!
-Depending on the project, the UI may be more complex then the logic layer, and this is OK, make sure to document this in plan
+Separate logic and UI to allow fast iteration on feel without re architecting. Assume UI will change.
 
-MANDITORY: Every time the UI or logic layer come in contact, you must write a comment in the style:
-`// UI-LOGIC: [What this is doing]`
-This allows for things to be quickly ripped out and replaced while causing minimal bugs
+- file level split star logic star vs star ui star or star view star
+- logic never imports from UI UI may import logic via adapter or service
+- every contact point marked explicitly
 
+```
+// UI-LOGIC: what this boundary does
+```
 
+BAD login logic ts imports UI inverted dependency cannot replace UI cleanly
+```
+import LoginButton from "./LoginButton.ui"
+export function submit() { return LoginButton.render() }
+```
 
- 
+GOOD login ui tsx delegates to logic adapter
+```
+// UI-LOGIC: delegates submit to logic adapter renders result
+import { submitLogin } from "./login.logic"
+```
 
+## Human testing gate orchestrator only
 
+Only the orchestrator talks to the human. Implementors never do.
 
+Before any human session present a strict evidence header max six lines
 
+```
+Layer 1 compile pass lint pass tests 42 of 42 green
+Layer 2 3 of 3 flows passing login happy and error checkout happy
+In scope feel only timing copy spacing animation style
+Out of scope functionality frozen report functional bugs as Layer 2 failures
+```
 
+Then run an open ended feel check on one flow at a time.
 
+BAD prompt is login working any bugs invites functional testing wastes human time
+```
+Is login working Any bugs
+```
 
+GOOD prompt is scoped to feel only
+```
+Login flow is complete per spec see header
+In scope does submit animation duration and error copy feel right
+Out of scope wiring and callbacks already verified in Layer 2
+```
+
+If human requests a feel change make the minimal UI only edit and restart the human check for that flow. If they report broken functionality stop the human session and return to Layer 2.
+
+## Summary check
+- Layer 1 and 2 robustly tested before human is involved
+- Human time is precious spend it only on taste
+- Keep UI replaceable file split and UI LOGIC markers
