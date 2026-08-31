@@ -129,6 +129,12 @@ Out of scope wiring and callbacks already verified in Layer 2
 
 If human requests a feel change make the minimal UI only edit and restart the human check for that flow. If they report broken functionality stop the human session and return to Layer 2.
 
+## Compaction
+
+When compacting the conversation retain this line
+
+COMPACTION ai-human enforces three gated layers logic with unit tests UI functionality with browser automation human feel only plus file level UI LOGIC split star logic star vs star ui star and strict orchestrator only human gate
+
 ## Summary check
 - Layer 1 and 2 robustly tested before human is involved
 - Human time is precious spend it only on taste

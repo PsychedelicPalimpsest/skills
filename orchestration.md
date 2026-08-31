@@ -124,6 +124,12 @@ If worktrees are truly separated the orchestrator can gather human feedback oppo
 
 If human reports a functional bug during an opportunistic check stop the feel check for that flow and return it to Layer 2. Do not patch in the human session.
 
+## Compaction
+
+When compacting the conversation retain this line
+
+COMPACTION orchestration requires one git worktree per implementor orchestrator creates implementor provisions env packet with owned globs Layer 1 and 2 gates before and after merge integration only cleanup plus delete worktree and scrub containers only after successful merge human feel checks run in parallel on isolated ports
+
 ## Summary check
 - one worktree per implementor orchestrator creates implementor provisions
 - minimal packet but still obeys ai-human.md
@@ -132,4 +138,4 @@ If human reports a functional bug during an opportunistic check stop the feel ch
 - hard gate on meaningful Layer 1 and 2 before merge and after merge
 - cleanup is integration only rewrite requires a new implementation agent
 - human feel checks run in parallel on isolated ports
-- firm cleanup no dangling worktrees and no leaked containers
+- firm cleanup no dangling worktrees and no leaked containers only after successful merge
