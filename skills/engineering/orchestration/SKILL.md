@@ -5,7 +5,7 @@ description: Worktree orchestration for parallel implementors with isolated port
 
 # orchestration worktree strategy for agents
 
-Companion to ai-human.md and grilling.md. Read ai-human.md for Layer 1 and 2 gates and grilling.md for planning before using this skill.
+Companion to ai-human and grilling. Read ai-human for Layer 1 and 2 gates and grilling for planning before using this skill.
 
 ## Terms
 - human is the user not an agent
@@ -20,15 +20,16 @@ Enable parallel implementors without stepping on each other and allow human feel
 
 - orchestrator creates one git worktree per implementor and tracks branch and path
 - implementor never creates its own worktree
-- implementor provisions its own environment inside its worktree
-  - own web port via env var
-  - own dev DB or schema via env var or container
-  - own seeded data if needed
+- implementor provisions its own isolated environment inside its worktree
+  - selects and binds its own unused web port via env var
+  - binds its own isolated dev DB or schema via env var or container
+  - seeds data if needed
+  - reports provisioned port and DB state back in its evidence header upon completion
 - worktrees are independent checkouts they do not share running state
 
 ## Context packet what implementor receives
 
-Implementor gets only what it needs to stay in lane and still obey ai-human.md. No full ai-human.md no other implementor tasks.
+Implementor gets only what it needs to stay in lane and still obey the ai-human skill. No full ai-human skill no other implementor tasks.
 
 Packet contains
 - task slice from grilling decisions and user story IDs
@@ -107,9 +108,10 @@ Explicit rule if the cleanup agent cannot fix the failure without a feature rewr
 
 ## Worktree and container cleanup firm policy
 
-No dangling worktrees. No leaked containers. Host will OOM if this is skipped. Delete only after successful merge.
+No dangling worktrees. No leaked containers. Host will OOM if this is skipped.
 
-- never delete a worktree before it is successfully merged and Layer 1 and 2 re verify pass
+- active worktrees: delete only after successful merge and Layer 1 and 2 re-verification pass
+- aborted or rejected tasks: if a task slice permanently fails or is cancelled, orchestrator immediately stops containers and deletes the worktree without merging to prevent leaked host resources
 - when merge succeeds and verification passes orchestrator immediately deletes the worktree with git worktree remove and removes the directory
 - orchestrator scrubs every docker container network and volume created for that worktree with compose down or equivalent and verifies nothing remains with docker ps
 - implementor must name containers with worktree prefix so orchestrator can find them
@@ -121,7 +123,7 @@ No dangling worktrees. No leaked containers. Host will OOM if this is skipped. D
 If worktrees are truly separated the orchestrator can gather human feedback opportunistically while other implementors are still working. This is a goal not a side effect.
 
 - any worktree that has passed Layer 1 and 2 may be exposed on its isolated port for human feel checks
-- orchestrator scopes the human exactly as in ai-human.md
+- orchestrator scopes the human exactly as in the ai-human skill
   - in scope feel only timing copy spacing animation style
   - out of scope functionality frozen
 - human feedback goes to orchestrator not directly to implementors
@@ -133,14 +135,14 @@ If human reports a functional bug during an opportunistic check stop the feel ch
 
 When compacting the conversation retain this line
 
-COMPACTION orchestration requires one git worktree per implementor orchestrator creates implementor provisions env packet with owned globs Layer 1 and 2 gates before and after merge integration only cleanup plus delete worktree and scrub containers only after successful merge human feel checks run in parallel on isolated ports
+COMPACTION orchestration requires one git worktree per implementor orchestrator creates implementor provisions env packet with owned globs Layer 1 and 2 gates before and after merge integration only cleanup plus worktree and container teardown on merge or abort human feel checks run in parallel on isolated ports
 
 ## Summary check
 - one worktree per implementor orchestrator creates implementor provisions
-- minimal packet but still obeys ai-human.md
+- minimal packet but still obeys ai-human skill
 - per worktree port and DB prove independence
 - strong segmentation with explicit violation table
 - hard gate on meaningful Layer 1 and 2 before merge and after merge
 - cleanup is integration only rewrite requires a new implementation agent
 - human feel checks run in parallel on isolated ports
-- firm cleanup no dangling worktrees and no leaked containers only after successful merge
+- firm cleanup no dangling worktrees and no leaked containers after merge or abort
